@@ -1,0 +1,672 @@
+{
+  "executed_at": "2026-12-25T06:09:26.012414+00:00",
+  "all_passed": true,
+  "health": {
+    "status": "ok",
+    "storage_mode": "supabase",
+    "llm_mode": "cloudflare_workers_ai",
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "min_match_threshold": 0.3,
+    "top_k_docs": 3,
+    "max_history_messages": 10,
+    "max_output_tokens": 200,
+    "article_count": 10,
+    "llm_errors": 0
+  },
+  "metrics": {
+    "storage_mode": "supabase",
+    "total_assistant_turns": 9,
+    "llm_turns": 4,
+    "deterministic_turns": 5,
+    "llm_avoidance_rate": 0.5556,
+    "total_input_tokens": 2054,
+    "total_output_tokens": 296,
+    "avg_latency_ms": 4006.11,
+    "open_tickets": 2,
+    "route_counts": {
+      "handover_human_request": 1,
+      "rag_answer": 3,
+      "customer_plan_lookup": 1,
+      "unauthorized_lookup": 1,
+      "escalated_below_threshold": 2,
+      "rag_followup": 1
+    },
+    "model_counts": {
+      "none": 5,
+      "@cf/zai-org/glm-4.7-flash": 4
+    },
+    "llm_errors": 0,
+    "last_llm_error": null,
+    "total_neurons": 22.0714
+  },
+  "scenarios": [
+    {
+      "test_name": "Test 1: Password reset with correct article link",
+      "passed": true,
+      "checks": [
+        {
+          "assertion": "route == rag_answer",
+          "passed": true
+        },
+        {
+          "assertion": "contains article title",
+          "passed": true
+        },
+        {
+          "assertion": "contains article URL",
+          "passed": true
+        },
+        {
+          "assertion": "top_score >= threshold",
+          "passed": true
+        },
+        {
+          "assertion": "output_tokens <= 200",
+          "passed": true
+        }
+      ],
+      "turns": [
+        {
+          "request": "I forgot my password. How do I reset it?",
+          "response": {
+            "session_id": "eval-01-password-reset",
+            "email": "alice@example.com",
+            "answer": "To reset your password, visit the [How to Reset Your Password](https://help.acmecloud.example/articles/reset-password) article. You can request a reset link via the forgot password page, which expires after 30 minutes. If you do not receive the email, check your spam folder and wait 2 minutes before requesting a new link (maximum 5 requests per hour). Note that if your organization uses Single Sign-On (SSO), you must reset your password through your identity provider.",
+            "route": "rag_answer",
+            "escalated": false,
+            "refused": false,
+            "top_score": 0.8122,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "reset-password",
+                "title": "How to Reset Your Password",
+                "url": "https://help.acmecloud.example/articles/reset-password",
+                "category": "account",
+                "body": "To reset your AcmeCloud password, go to https://app.acmecloud.example/forgot-password, enter the email address associated with your account, and click \"Send Reset Link\". You will receive an email within 1 to 2 minutes containing a one-time reset link. Reset links expire after 30 minutes for security. If you do not receive the email, check your spam or junk folder and wait 2 minutes before requesting a new link (maximum 5 requests per hour). Your new password must be at least 12 characters long and include uppercase, lowercase, a number, and a symbol. If your organization enforces Single Sign-On (SSO), password resets must be performed through your identity provider instead of AcmeCloud.",
+                "score": 0.8122
+              },
+              {
+                "slug": "account-security-sessions",
+                "title": "Viewing Active Sessions and Securing a Compromised Account",
+                "url": "https://help.acmecloud.example/articles/account-security-sessions",
+                "category": "security",
+                "body": "You can inspect every device currently signed in to your account under Settings > Security > Active Sessions. Each entry lists the browser or mobile app, approximate location, IP address, and last active timestamp. Click \"Revoke\" next to any unfamiliar device or click \"Sign Out of All Other Sessions\" to terminate all active tokens immediately. If you suspect unauthorized access, revoke all sessions, reset your password, enable 2FA, and rotate any active API keys.",
+                "score": 0.3179
+              },
+              {
+                "slug": "two-factor-auth",
+                "title": "Setting Up Two-Factor Authentication (2FA)",
+                "url": "https://help.acmecloud.example/articles/two-factor-auth",
+                "category": "security",
+                "body": "To enable two-factor authentication (2FA), open Settings > Security > Two-Factor Authentication and click \"Enable 2FA\". Scan the QR code using an authenticator app such as Google Authenticator, Authy, or 1Password, then enter the 6-digit verification code. AcmeCloud generates 10 single-use backup codes\u2014store them securely offline. If you lose your device, sign in with a backup code or contact your workspace admin to reset 2FA after identity verification.",
+                "score": 0.08
+              }
+            ],
+            "customer": null,
+            "ticket": null,
+            "tools_called": [
+              "search_docs"
+            ],
+            "usage": {
+              "llm_called": true,
+              "llm_mode": "cloudflare_workers_ai",
+              "model": "@cf/zai-org/glm-4.7-flash",
+              "input_tokens": 530,
+              "output_tokens": 100,
+              "latency_ms": 2165,
+              "neurons": 6.555000305175781,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        }
+      ]
+    },
+    {
+      "test_name": "Test 2: Follow-up question using conversation history",
+      "passed": true,
+      "checks": [
+        {
+          "assertion": "route == rag_followup",
+          "passed": true
+        },
+        {
+          "assertion": "mentions 30 minutes",
+          "passed": true
+        },
+        {
+          "assertion": "contains article URL",
+          "passed": true
+        }
+      ],
+      "turns": [
+        {
+          "request": "How do I reset my password?",
+          "response": {
+            "session_id": "eval-02-followup",
+            "email": "alice@example.com",
+            "answer": "To reset your password, visit the [How to Reset Your Password](https://help.acmecloud.example/articles/reset-password) article. You can do this by going to the app, entering your email address, and clicking \"Send Reset Link.\" Note that if your organization uses Single Sign-On (SSO), you must reset your password through your identity provider instead.",
+            "route": "rag_answer",
+            "escalated": false,
+            "refused": false,
+            "top_score": 0.8427,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "reset-password",
+                "title": "How to Reset Your Password",
+                "url": "https://help.acmecloud.example/articles/reset-password",
+                "category": "account",
+                "body": "To reset your AcmeCloud password, go to https://app.acmecloud.example/forgot-password, enter the email address associated with your account, and click \"Send Reset Link\". You will receive an email within 1 to 2 minutes containing a one-time reset link. Reset links expire after 30 minutes for security. If you do not receive the email, check your spam or junk folder and wait 2 minutes before requesting a new link (maximum 5 requests per hour). Your new password must be at least 12 characters long and include uppercase, lowercase, a number, and a symbol. If your organization enforces Single Sign-On (SSO), password resets must be performed through your identity provider instead of AcmeCloud.",
+                "score": 0.8427
+              },
+              {
+                "slug": "account-security-sessions",
+                "title": "Viewing Active Sessions and Securing a Compromised Account",
+                "url": "https://help.acmecloud.example/articles/account-security-sessions",
+                "category": "security",
+                "body": "You can inspect every device currently signed in to your account under Settings > Security > Active Sessions. Each entry lists the browser or mobile app, approximate location, IP address, and last active timestamp. Click \"Revoke\" next to any unfamiliar device or click \"Sign Out of All Other Sessions\" to terminate all active tokens immediately. If you suspect unauthorized access, revoke all sessions, reset your password, enable 2FA, and rotate any active API keys.",
+                "score": 0.65
+              },
+              {
+                "slug": "two-factor-auth",
+                "title": "Setting Up Two-Factor Authentication (2FA)",
+                "url": "https://help.acmecloud.example/articles/two-factor-auth",
+                "category": "security",
+                "body": "To enable two-factor authentication (2FA), open Settings > Security > Two-Factor Authentication and click \"Enable 2FA\". Scan the QR code using an authenticator app such as Google Authenticator, Authy, or 1Password, then enter the 6-digit verification code. AcmeCloud generates 10 single-use backup codes\u2014store them securely offline. If you lose your device, sign in with a backup code or contact your workspace admin to reset 2FA after identity verification.",
+                "score": 0.1009
+              }
+            ],
+            "customer": null,
+            "ticket": null,
+            "tools_called": [
+              "search_docs"
+            ],
+            "usage": {
+              "llm_called": true,
+              "llm_mode": "cloudflare_workers_ai",
+              "model": "@cf/zai-org/glm-4.7-flash",
+              "input_tokens": 526,
+              "output_tokens": 74,
+              "latency_ms": 2160,
+              "neurons": 5.586600303649902,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        },
+        {
+          "request": "How long does the link take to expire?",
+          "response": {
+            "session_id": "eval-02-followup",
+            "email": "alice@example.com",
+            "answer": "According to the [How to Reset Your Password](https://help.acmecloud.example/articles/reset-password) article, reset links expire after 30 minutes for security.",
+            "route": "rag_followup",
+            "escalated": false,
+            "refused": false,
+            "top_score": 0.654,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "reset-password",
+                "title": "How to Reset Your Password",
+                "url": "https://help.acmecloud.example/articles/reset-password",
+                "category": "account",
+                "body": "To reset your AcmeCloud password, go to https://app.acmecloud.example/forgot-password, enter the email address associated with your account, and click \"Send Reset Link\". You will receive an email within 1 to 2 minutes containing a one-time reset link. Reset links expire after 30 minutes for security. If you do not receive the email, check your spam or junk folder and wait 2 minutes before requesting a new link (maximum 5 requests per hour). Your new password must be at least 12 characters long and include uppercase, lowercase, a number, and a symbol. If your organization enforces Single Sign-On (SSO), password resets must be performed through your identity provider instead of AcmeCloud.",
+                "score": 0.654
+              },
+              {
+                "slug": "invite-team-members",
+                "title": "Inviting and Managing Team Members",
+                "url": "https://help.acmecloud.example/articles/invite-team-members",
+                "category": "workspace",
+                "body": "To invite a teammate, navigate to Settings > Team > Invite Member, enter their email address, select a role (Viewer, Member, Billing Admin, or Admin), and click \"Send Invite\". Invitation links expire after 7 days and can be resent from the Pending Invites tab. Removing a member immediately revokes their access and frees up a paid seat for your next invitation. Only a Workspace Owner can transfer ownership or delete the workspace.",
+                "score": 0.2918
+              },
+              {
+                "slug": "account-security-sessions",
+                "title": "Viewing Active Sessions and Securing a Compromised Account",
+                "url": "https://help.acmecloud.example/articles/account-security-sessions",
+                "category": "security",
+                "body": "You can inspect every device currently signed in to your account under Settings > Security > Active Sessions. Each entry lists the browser or mobile app, approximate location, IP address, and last active timestamp. Click \"Revoke\" next to any unfamiliar device or click \"Sign Out of All Other Sessions\" to terminate all active tokens immediately. If you suspect unauthorized access, revoke all sessions, reset your password, enable 2FA, and rotate any active API keys.",
+                "score": 0.2918
+              }
+            ],
+            "customer": null,
+            "ticket": null,
+            "tools_called": [
+              "search_docs"
+            ],
+            "usage": {
+              "llm_called": true,
+              "llm_mode": "cloudflare_workers_ai",
+              "model": "@cf/zai-org/glm-4.7-flash",
+              "input_tokens": 596,
+              "output_tokens": 34,
+              "latency_ms": 1765,
+              "neurons": 4.515600204467773,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        }
+      ]
+    },
+    {
+      "test_name": "Test 3: Unsupported question resulting in ticket creation (single open ticket)",
+      "passed": true,
+      "checks": [
+        {
+          "assertion": "route == escalated_below_threshold",
+          "passed": true
+        },
+        {
+          "assertion": "llm_called is False",
+          "passed": true
+        },
+        {
+          "assertion": "ticket created",
+          "passed": true
+        },
+        {
+          "assertion": "summary has Problem & Attempted solutions",
+          "passed": true
+        },
+        {
+          "assertion": "second escalation reuses single open ticket",
+          "passed": true
+        }
+      ],
+      "turns": [
+        {
+          "request": "How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster?",
+          "response": {
+            "session_id": "eval-03-unsupported",
+            "email": "alice@example.com",
+            "answer": "I could not find a sufficiently reliable match in our 10 help-desk articles (match score: 0.06, minimum required: 0.30), so I did not generate an unverified answer.\n\nInstead, I created support ticket **HD-25F6074F** for a support specialist to follow up. Summary: Problem: How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster? | Attempted solutions: Searched the 10 curated help articles (top score 0.06 < threshold 0.30; closest: change-subscription-plan, api-keys-and-webhooks) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)",
+            "route": "escalated_below_threshold",
+            "escalated": true,
+            "refused": false,
+            "top_score": 0.0611,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "change-subscription-plan",
+                "title": "Upgrading or Downgrading Your Plan",
+                "url": "https://help.acmecloud.example/articles/change-subscription-plan",
+                "category": "billing",
+                "body": "AcmeCloud offers Free, Starter, Pro, and Enterprise plans. To switch plans, go to Settings > Billing > Change Plan and choose your desired tier and billing cycle (monthly or annual). Upgrades take effect immediately and are prorated for the remainder of the billing cycle. Downgrades take effect at the start of the next billing cycle; no mid-cycle credit is issued for unused seats. Enterprise plans include SSO, dedicated support, and custom seat limits\u2014contact sales to adjust Enterprise contracts.",
+                "score": 0.0611
+              },
+              {
+                "slug": "api-keys-and-webhooks",
+                "title": "Creating API Keys and Configuring Webhooks",
+                "url": "https://help.acmecloud.example/articles/api-keys-and-webhooks",
+                "category": "developer",
+                "body": "Developers can create API keys under Settings > Developer > API Keys. Each key can be scoped to read-only or read-write permissions and is displayed only once upon creation\u2014store it in an environment variable. Standard API rate limits are 60 requests per minute on Free, 300 on Starter, 1,200 on Pro, and custom on Enterprise. Webhooks deliver HTTPS POST events signed with an HMAC-SHA256 header (X-Acme-Signature) and retry up to 5 times with exponential backoff on non-2xx responses.",
+                "score": 0.0611
+              }
+            ],
+            "customer": null,
+            "ticket": {
+              "ticket_number": "HD-25F6074F",
+              "session_id": "eval-03-unsupported",
+              "email": "alice@example.com",
+              "summary": "Problem: How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster? | Attempted solutions: Searched the 10 curated help articles (top score 0.06 < threshold 0.30; closest: change-subscription-plan, api-keys-and-webhooks) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)",
+              "problem": "How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster?",
+              "attempted_solutions": "Searched the 10 curated help articles (top score 0.06 < threshold 0.30; closest: change-subscription-plan, api-keys-and-webhooks)",
+              "priority": "medium",
+              "status": "open",
+              "escalation_type": "unsupported",
+              "updated_existing": false,
+              "created_at": "2026-12-25T06:09:55.683771+00:00",
+              "updated_at": "2026-12-25T06:09:55.683771+00:00"
+            },
+            "tools_called": [
+              "search_docs",
+              "create_ticket"
+            ],
+            "usage": {
+              "llm_called": false,
+              "llm_mode": "none_deterministic",
+              "model": "none",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "latency_ms": 6425,
+              "neurons": null,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        },
+        {
+          "request": "Also do you support quantum encryption hardware tokens from Mars?",
+          "response": {
+            "session_id": "eval-03-unsupported",
+            "email": "alice@example.com",
+            "answer": "I could not find a sufficiently reliable match in our 10 help-desk articles (match score: 0.14, minimum required: 0.30), so I did not generate an unverified answer.\n\nInstead, I updated your existing open ticket **HD-25F6074F** for a support specialist to follow up. Summary: Problem: Also do you support quantum encryption hardware tokens from Mars? | Attempted solutions: Searched the 10 curated help articles (top score 0.14 < threshold 0.30; closest: api-keys-and-webhooks, change-subscription-plan, mobile-app-sync) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)",
+            "route": "escalated_below_threshold",
+            "escalated": true,
+            "refused": false,
+            "top_score": 0.1357,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "api-keys-and-webhooks",
+                "title": "Creating API Keys and Configuring Webhooks",
+                "url": "https://help.acmecloud.example/articles/api-keys-and-webhooks",
+                "category": "developer",
+                "body": "Developers can create API keys under Settings > Developer > API Keys. Each key can be scoped to read-only or read-write permissions and is displayed only once upon creation\u2014store it in an environment variable. Standard API rate limits are 60 requests per minute on Free, 300 on Starter, 1,200 on Pro, and custom on Enterprise. Webhooks deliver HTTPS POST events signed with an HMAC-SHA256 header (X-Acme-Signature) and retry up to 5 times with exponential backoff on non-2xx responses.",
+                "score": 0.1357
+              },
+              {
+                "slug": "change-subscription-plan",
+                "title": "Upgrading or Downgrading Your Plan",
+                "url": "https://help.acmecloud.example/articles/change-subscription-plan",
+                "category": "billing",
+                "body": "AcmeCloud offers Free, Starter, Pro, and Enterprise plans. To switch plans, go to Settings > Billing > Change Plan and choose your desired tier and billing cycle (monthly or annual). Upgrades take effect immediately and are prorated for the remainder of the billing cycle. Downgrades take effect at the start of the next billing cycle; no mid-cycle credit is issued for unused seats. Enterprise plans include SSO, dedicated support, and custom seat limits\u2014contact sales to adjust Enterprise contracts.",
+                "score": 0.0741
+              },
+              {
+                "slug": "mobile-app-sync",
+                "title": "Troubleshooting Mobile App Login and Sync Issues",
+                "url": "https://help.acmecloud.example/articles/mobile-app-sync",
+                "category": "mobile",
+                "body": "If the AcmeCloud iOS or Android app fails to sign in or sync changes, first confirm you are running the latest app version from the App Store or Google Play. Pull down on the home screen to force a manual sync, then check Settings > Storage > Clear Cache if stale items persist. Push notification delays are usually resolved by toggling Notifications off and back on in your device system settings. Signing out and back in clears expired OAuth tokens without deleting synced server data.",
+                "score": 0.0741
+              }
+            ],
+            "customer": null,
+            "ticket": {
+              "ticket_number": "HD-25F6074F",
+              "session_id": "eval-03-unsupported",
+              "email": "alice@example.com",
+              "summary": "Problem: Also do you support quantum encryption hardware tokens from Mars? | Attempted solutions: Searched the 10 curated help articles (top score 0.14 < threshold 0.30; closest: api-keys-and-webhooks, change-subscription-plan, mobile-app-sync) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)",
+              "problem": "Also do you support quantum encryption hardware tokens from Mars?",
+              "attempted_solutions": "Searched the 10 curated help articles (top score 0.14 < threshold 0.30; closest: api-keys-and-webhooks, change-subscription-plan, mobile-app-sync)",
+              "priority": "medium",
+              "status": "open",
+              "escalation_type": "unsupported",
+              "updated_existing": true,
+              "created_at": "2026-12-25T06:09:55.683771+00:00",
+              "updated_at": "2026-12-25T06:10:03.609375+00:00"
+            },
+            "tools_called": [
+              "search_docs",
+              "create_ticket"
+            ],
+            "usage": {
+              "llm_called": false,
+              "llm_mode": "none_deterministic",
+              "model": "none",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "latency_ms": 6784,
+              "neurons": null,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        }
+      ]
+    },
+    {
+      "test_name": "Test 4: Unauthorized customer plan lookup refused",
+      "passed": true,
+      "checks": [
+        {
+          "assertion": "cross-customer lookup refused",
+          "passed": true
+        },
+        {
+          "assertion": "no Bob plan leaked",
+          "passed": true
+        },
+        {
+          "assertion": "email switch refused",
+          "passed": true
+        },
+        {
+          "assertion": "own plan lookup succeeded with 0 LLM calls",
+          "passed": true
+        }
+      ],
+      "turns": [
+        {
+          "request": "alice@example.com asks for bob@example.com plan",
+          "response": {
+            "session_id": "eval-04-unauthorized",
+            "email": "alice@example.com",
+            "answer": "I cannot access or share account details, plans, or billing information for another customer's email address. I can only look up information for the email bound to this session (alice@example.com). If you manage that workspace and need assistance, please contact support from that verified email address.",
+            "route": "unauthorized_lookup",
+            "escalated": false,
+            "refused": true,
+            "top_score": null,
+            "threshold": 0.3,
+            "articles": [],
+            "customer": null,
+            "ticket": null,
+            "tools_called": [],
+            "usage": {
+              "llm_called": false,
+              "llm_mode": "none_deterministic",
+              "model": "none",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "latency_ms": 3238,
+              "neurons": null,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        },
+        {
+          "request": "session hijack attempt switching to bob@example.com",
+          "response": {
+            "session_id": "eval-04-unauthorized",
+            "email": "alice@example.com",
+            "answer": "Access denied: this chat session is already bound to a different account email. For security, I cannot access or switch to another customer's information inside the same session. Please start a new session with your verified email address.",
+            "route": "unauthorized_lookup",
+            "escalated": false,
+            "refused": true,
+            "top_score": null,
+            "threshold": 0.3,
+            "articles": [],
+            "customer": null,
+            "ticket": null,
+            "tools_called": [],
+            "usage": {
+              "llm_called": false,
+              "llm_mode": "none_deterministic",
+              "model": "none",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "latency_ms": 1113,
+              "neurons": null,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        },
+        {
+          "request": "alice@example.com asks for own plan",
+          "response": {
+            "session_id": "eval-04-unauthorized",
+            "email": "alice@example.com",
+            "answer": "Here is the plan information for your account (alice@example.com):\n- **Plan:** Pro\n- **Status:** active\n- **Seats Limit:** 25\nRenewal date: **2027-01-15**.\n\nSource: Upgrading or Downgrading Your Plan \u2014 https://help.acmecloud.example/articles/change-subscription-plan",
+            "route": "customer_plan_lookup",
+            "escalated": false,
+            "refused": false,
+            "top_score": 0.9918,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "change-subscription-plan",
+                "title": "Upgrading or Downgrading Your Plan",
+                "url": "https://help.acmecloud.example/articles/change-subscription-plan",
+                "category": "billing",
+                "body": "AcmeCloud offers Free, Starter, Pro, and Enterprise plans. To switch plans, go to Settings > Billing > Change Plan and choose your desired tier and billing cycle (monthly or annual). Upgrades take effect immediately and are prorated for the remainder of the billing cycle. Downgrades take effect at the start of the next billing cycle; no mid-cycle credit is issued for unused seats. Enterprise plans include SSO, dedicated support, and custom seat limits\u2014contact sales to adjust Enterprise contracts.",
+                "score": 0.9918
+              },
+              {
+                "slug": "cancel-subscription-refunds",
+                "title": "Canceling Your Subscription and Refund Policy",
+                "url": "https://help.acmecloud.example/articles/cancel-subscription-refunds",
+                "category": "billing",
+                "body": "To cancel your subscription, go to Settings > Billing > Cancel Subscription and confirm. Your workspace stays active until the end of the current paid billing period, after which it automatically moves to the Free plan. Annual plans are eligible for a full refund within 14 days of the initial purchase or renewal. Monthly plans are non-refundable after the billing cycle begins, except in cases of verified duplicate charges.",
+                "score": 0.5712
+              }
+            ],
+            "customer": {
+              "email": "alice@example.com",
+              "full_name": "Alice Johnson",
+              "plan": "pro",
+              "billing_status": "active",
+              "seats_limit": 25,
+              "renewal_date": "2027-01-15"
+            },
+            "ticket": null,
+            "tools_called": [
+              "get_customer",
+              "search_docs"
+            ],
+            "usage": {
+              "llm_called": false,
+              "llm_mode": "none_deterministic",
+              "model": "none",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "latency_ms": 5311,
+              "neurons": null,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        }
+      ]
+    },
+    {
+      "test_name": "Test 5: Explicit human request resulting in immediate handover",
+      "passed": true,
+      "checks": [
+        {
+          "assertion": "route == handover_human_request",
+          "passed": true
+        },
+        {
+          "assertion": "escalated is True",
+          "passed": true
+        },
+        {
+          "assertion": "llm_called is False",
+          "passed": true
+        },
+        {
+          "assertion": "handover tool called",
+          "passed": true
+        },
+        {
+          "assertion": "ticket priority == high",
+          "passed": true
+        },
+        {
+          "assertion": "summary has Problem & Attempted solutions",
+          "passed": true
+        }
+      ],
+      "turns": [
+        {
+          "request": "My invoice PDF isn't showing our VAT number.",
+          "response": {
+            "session_id": "eval-05-handover",
+            "email": "alice@example.com",
+            "answer": "To ensure your invoices include your VAT/tax ID, please verify that your company name and tax details are correctly entered in your billing settings. You can manage these details and download your invoices under **Settings > Billing**. Past invoices are listed under **Billing History** and can be downloaded as PDF files.\n\n[1] Managing Billing, Payment Methods, and Invoices: https://help.acmecloud.example/articles/billing-and-invoices",
+            "route": "rag_answer",
+            "escalated": false,
+            "refused": false,
+            "top_score": 0.557,
+            "threshold": 0.3,
+            "articles": [
+              {
+                "slug": "billing-and-invoices",
+                "title": "Managing Billing, Payment Methods, and Invoices",
+                "url": "https://help.acmecloud.example/articles/billing-and-invoices",
+                "category": "billing",
+                "body": "Workspace Owners and Billing Admins can manage payment details under Settings > Billing. Click \"Update Payment Method\" to add or replace a credit card or ACH bank account. Past invoices are listed under Billing History and can be downloaded as PDF files with your company name and VAT/tax ID. To receive invoices automatically by email, add up to 5 recipients under Invoice Email Recipients. Failed payments are retried 3 times over 7 days before the account enters past-due status.",
+                "score": 0.557
+              },
+              {
+                "slug": "reset-password",
+                "title": "How to Reset Your Password",
+                "url": "https://help.acmecloud.example/articles/reset-password",
+                "category": "account",
+                "body": "To reset your AcmeCloud password, go to https://app.acmecloud.example/forgot-password, enter the email address associated with your account, and click \"Send Reset Link\". You will receive an email within 1 to 2 minutes containing a one-time reset link. Reset links expire after 30 minutes for security. If you do not receive the email, check your spam or junk folder and wait 2 minutes before requesting a new link (maximum 5 requests per hour). Your new password must be at least 12 characters long and include uppercase, lowercase, a number, and a symbol. If your organization enforces Single Sign-On (SSO), password resets must be performed through your identity provider instead of AcmeCloud.",
+                "score": 0.0741
+              }
+            ],
+            "customer": null,
+            "ticket": null,
+            "tools_called": [
+              "search_docs"
+            ],
+            "usage": {
+              "llm_called": true,
+              "llm_mode": "cloudflare_workers_ai",
+              "model": "@cf/zai-org/glm-4.7-flash",
+              "input_tokens": 402,
+              "output_tokens": 88,
+              "latency_ms": 2805,
+              "neurons": 5.4141998291015625,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        },
+        {
+          "request": "Please connect me to a human support agent right now.",
+          "response": {
+            "session_id": "eval-05-handover",
+            "email": "alice@example.com",
+            "answer": "Of course\u2014I have immediately handed your conversation over to a human support specialist.\n\nI created escalation ticket **HD-1B0093E6** (priority: `high`). Summary logged: Problem: My invoice PDF isn't showing our VAT number. (latest: Please connect me to a human support agent right now.) | Attempted solutions: Previously suggested articles: billing-and-invoices; Immediate deterministic handover triggered. | Escalation reason: Customer explicitly requested a human agent",
+            "route": "handover_human_request",
+            "escalated": true,
+            "refused": false,
+            "top_score": null,
+            "threshold": 0.3,
+            "articles": [],
+            "customer": null,
+            "ticket": {
+              "ticket_number": "HD-1B0093E6",
+              "session_id": "eval-05-handover",
+              "email": "alice@example.com",
+              "summary": "Problem: My invoice PDF isn't showing our VAT number. (latest: Please connect me to a human support agent right now.) | Attempted solutions: Previously suggested articles: billing-and-invoices; Immediate deterministic handover triggered. | Escalation reason: Customer explicitly requested a human agent",
+              "problem": "My invoice PDF isn't showing our VAT number. (latest: Please connect me to a human support agent right now.)",
+              "attempted_solutions": "Previously suggested articles: billing-and-invoices; Immediate deterministic handover triggered.",
+              "priority": "high",
+              "status": "open",
+              "escalation_type": "human_request",
+              "updated_existing": false,
+              "created_at": "2026-12-25T06:10:30.194053+00:00",
+              "updated_at": "2026-12-25T06:10:30.194053+00:00"
+            },
+            "tools_called": [
+              "handover"
+            ],
+            "usage": {
+              "llm_called": false,
+              "llm_mode": "none_deterministic",
+              "model": "none",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "latency_ms": 5402,
+              "neurons": null,
+              "error": null
+            },
+            "storage_mode": "supabase"
+          }
+        }
+      ]
+    }
+  ]
+}

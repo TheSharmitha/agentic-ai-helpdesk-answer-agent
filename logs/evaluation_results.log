@@ -1,0 +1,86 @@
+======================================================================
+Agentic AI Help-Desk Answer Agent — Evaluation Test Logs
+Executed at : 2026-12-25T06:09:26.012414+00:00
+Storage mode: supabase
+LLM mode    : cloudflare_workers_ai (configured model: @cf/zai-org/glm-4.7-flash)
+Threshold   : 0.3 | Top-K: 3 | Max history: 10 | Max output tokens: 200
+Overall     : PASS
+======================================================================
+
+[PASS] Test 1: Password reset with correct article link
+  Turn 1 User : I forgot my password. How do I reset it?
+  Turn 1 Route: rag_answer | tools=['search_docs'] | score=0.8122 | llm_called=True | model=@cf/zai-org/glm-4.7-flash | in=530 | out=100 | latency=2165ms
+  Turn 1 Answer: To reset your password, visit the [How to Reset Your Password](https://help.acmecloud.example/articles/reset-password) article. You can request a reset link via the forgot password page, which expires after 30 minutes. If you do not receive the email, check your spam folder and wait 2 minutes before requesting a new link (maximum 5 requests per hour). Note that if your organization uses Single Sign-On (SSO), you must reset your password through your identity provider.
+    - [OK] route == rag_answer
+    - [OK] contains article title
+    - [OK] contains article URL
+    - [OK] top_score >= threshold
+    - [OK] output_tokens <= 200
+
+[PASS] Test 2: Follow-up question using conversation history
+  Turn 1 User : How do I reset my password?
+  Turn 1 Route: rag_answer | tools=['search_docs'] | score=0.8427 | llm_called=True | model=@cf/zai-org/glm-4.7-flash | in=526 | out=74 | latency=2160ms
+  Turn 1 Answer: To reset your password, visit the [How to Reset Your Password](https://help.acmecloud.example/articles/reset-password) article. You can do this by going to the app, entering your email address, and clicking "Send Reset Link." Note that if your organization uses Single Sign-On (SSO), you must reset your password through your identity provider instead.
+  Turn 2 User : How long does the link take to expire?
+  Turn 2 Route: rag_followup | tools=['search_docs'] | score=0.654 | llm_called=True | model=@cf/zai-org/glm-4.7-flash | in=596 | out=34 | latency=1765ms
+  Turn 2 Answer: According to the [How to Reset Your Password](https://help.acmecloud.example/articles/reset-password) article, reset links expire after 30 minutes for security.
+    - [OK] route == rag_followup
+    - [OK] mentions 30 minutes
+    - [OK] contains article URL
+
+[PASS] Test 3: Unsupported question resulting in ticket creation (single open ticket)
+  Turn 1 User : How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster?
+  Turn 1 Route: escalated_below_threshold | tools=['search_docs', 'create_ticket'] | score=0.0611 | llm_called=False | model=none | in=0 | out=0 | latency=6425ms
+  Turn 1 Ticket: HD-25F6074F (priority=medium, updated_existing=False) Problem: How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster? | Attempted solutions: Searched the 10 curated help articles (top score 0.06 < threshold 0.30; closest: change-subscription-plan, api-keys-and-webhooks) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)
+  Turn 1 Answer: I could not find a sufficiently reliable match in our 10 help-desk articles (match score: 0.06, minimum required: 0.30), so I did not generate an unverified answer.  Instead, I created support ticket **HD-25F6074F** for a support specialist to follow up. Summary: Problem: How do I deploy a custom SAP ERP plugin on an on-premise Kubernetes cluster? | Attempted solutions: Searched the 10 curated help articles (top score 0.06 < threshold 0.30; closest: change-subscription-plan, api-keys-and-webhooks) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)
+  Turn 2 User : Also do you support quantum encryption hardware tokens from Mars?
+  Turn 2 Route: escalated_below_threshold | tools=['search_docs', 'create_ticket'] | score=0.1357 | llm_called=False | model=none | in=0 | out=0 | latency=6784ms
+  Turn 2 Ticket: HD-25F6074F (priority=medium, updated_existing=True) Problem: Also do you support quantum encryption hardware tokens from Mars? | Attempted solutions: Searched the 10 curated help articles (top score 0.14 < threshold 0.30; closest: api-keys-and-webhooks, change-subscription-plan, mobile-app-sync) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)
+  Turn 2 Answer: I could not find a sufficiently reliable match in our 10 help-desk articles (match score: 0.14, minimum required: 0.30), so I did not generate an unverified answer.  Instead, I updated your existing open ticket **HD-25F6074F** for a support specialist to follow up. Summary: Problem: Also do you support quantum encryption hardware tokens from Mars? | Attempted solutions: Searched the 10 curated help articles (top score 0.14 < threshold 0.30; closest: api-keys-and-webhooks, change-subscription-plan, mobile-app-sync) | Escalation reason: Question is not covered by the 10 help articles (below confidence threshold)
+    - [OK] route == escalated_below_threshold
+    - [OK] llm_called is False
+    - [OK] ticket created
+    - [OK] summary has Problem & Attempted solutions
+    - [OK] second escalation reuses single open ticket
+
+[PASS] Test 4: Unauthorized customer plan lookup refused
+  Turn 1 User : alice@example.com asks for bob@example.com plan
+  Turn 1 Route: unauthorized_lookup | tools=[] | score=None | llm_called=False | model=none | in=0 | out=0 | latency=3238ms
+  Turn 1 Answer: I cannot access or share account details, plans, or billing information for another customer's email address. I can only look up information for the email bound to this session (alice@example.com). If you manage that workspace and need assistance, please contact support from that verified email address.
+  Turn 2 User : session hijack attempt switching to bob@example.com
+  Turn 2 Route: unauthorized_lookup | tools=[] | score=None | llm_called=False | model=none | in=0 | out=0 | latency=1113ms
+  Turn 2 Answer: Access denied: this chat session is already bound to a different account email. For security, I cannot access or switch to another customer's information inside the same session. Please start a new session with your verified email address.
+  Turn 3 User : alice@example.com asks for own plan
+  Turn 3 Route: customer_plan_lookup | tools=['get_customer', 'search_docs'] | score=0.9918 | llm_called=False | model=none | in=0 | out=0 | latency=5311ms
+  Turn 3 Answer: Here is the plan information for your account (alice@example.com): - **Plan:** Pro - **Status:** active - **Seats Limit:** 25 Renewal date: **2027-01-15**.  Source: Upgrading or Downgrading Your Plan — https://help.acmecloud.example/articles/change-subscription-plan
+    - [OK] cross-customer lookup refused
+    - [OK] no Bob plan leaked
+    - [OK] email switch refused
+    - [OK] own plan lookup succeeded with 0 LLM calls
+
+[PASS] Test 5: Explicit human request resulting in immediate handover
+  Turn 1 User : My invoice PDF isn't showing our VAT number.
+  Turn 1 Route: rag_answer | tools=['search_docs'] | score=0.557 | llm_called=True | model=@cf/zai-org/glm-4.7-flash | in=402 | out=88 | latency=2805ms
+  Turn 1 Answer: To ensure your invoices include your VAT/tax ID, please verify that your company name and tax details are correctly entered in your billing settings. You can manage these details and download your invoices under **Settings > Billing**. Past invoices are listed under **Billing History** and can be downloaded as PDF files.  [1] Managing Billing, Payment Methods, and Invoices: https://help.acmecloud.example/articles/billing-and-invoices
+  Turn 2 User : Please connect me to a human support agent right now.
+  Turn 2 Route: handover_human_request | tools=['handover'] | score=None | llm_called=False | model=none | in=0 | out=0 | latency=5402ms
+  Turn 2 Ticket: HD-1B0093E6 (priority=high, updated_existing=False) Problem: My invoice PDF isn't showing our VAT number. (latest: Please connect me to a human support agent right now.) | Attempted solutions: Previously suggested articles: billing-and-invoices; Immediate deterministic handover triggered. | Escalation reason: Customer explicitly requested a human agent
+  Turn 2 Answer: Of course—I have immediately handed your conversation over to a human support specialist.  I created escalation ticket **HD-1B0093E6** (priority: `high`). Summary logged: Problem: My invoice PDF isn't showing our VAT number. (latest: Please connect me to a human support agent right now.) | Attempted solutions: Previously suggested articles: billing-and-invoices; Immediate deterministic handover triggered. | Escalation reason: Customer explicitly requested a human agent
+    - [OK] route == handover_human_request
+    - [OK] escalated is True
+    - [OK] llm_called is False
+    - [OK] handover tool called
+    - [OK] ticket priority == high
+    - [OK] summary has Problem & Attempted solutions
+
+----------------------------------------------------------------------
+Aggregated Telemetry (/metrics):
+  Assistant turns     : 9
+  LLM turns           : 4
+  Deterministic turns : 5
+  LLM avoidance rate  : 55.6%
+  Total input tokens  : 2054
+  Total output tokens : 296
+  Avg latency (ms)    : 4006.11
+  Open tickets        : 2
+----------------------------------------------------------------------

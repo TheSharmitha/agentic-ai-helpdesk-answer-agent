@@ -1,0 +1,9 @@
+{
+  "include": ["backend", "scripts", "tests"],
+  "exclude": [".venv", "frontend", "logs", "**/__pycache__"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "pythonPlatform": "Windows",
+  "extraPaths": ["."]
+}
